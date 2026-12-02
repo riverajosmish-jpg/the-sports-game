@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Sports Game | Tienda Oficial de Videojuegos Deportivos</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Rajdhani -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Rajdhani', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            dark: '#090D16',
+                            card: '#111827',
+                            surface: '#1F2937',
+                            accent: '#10B981',
+                            accentHover: '#059669',
+                            secondary: '#3B82F6',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Animación suave para transición entre páginas */
+        .page-view {
+            display: none;
+            animation: fadeInPage 0.35s ease-out forwards;
+        }
+        .page-view.active {
+            display: block;
+        }
+        @keyframes fadeInPage {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-brand-dark text-gray-100 font-sans antialiased selection:bg-brand-accent selection:text-brand-dark min-h-screen flex flex-col justify-between overflow-x-hidden">
+
+    <!-- Notificación Toast Flotante -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-3 pointer-events-none"></div>
+
+    <!-- =====================================================================
+         BARRA DE NAVEGACIÓN PRINCIPAL (Persiste en todas las páginas)
+    ====================================================================== -->
+    <header class="sticky top-0 z-40 bg-brand-dark/95 backdrop-blur-md border-b border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                
+                <!-- Logo -> Navega a la Página de Inicio -->
+                <button onclick="navegarA('inicio')" class="flex items-center gap-3 group focus:outline-none text-left">
+                    <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-brand-accent to-brand-secondary flex items-center justify-center shadow-lg shadow-brand-accent/20 group-hover:scale-105 transition-transform">
+                        <i class="fa-solid fa-trophy text-brand-dark text-xl"></i>
+                    </div>
+                    <div>
+                        <span class="font-display font-bold text-2xl tracking-wider uppercase text-white block leading-none">
+                            The Sports <span class="text-brand-accent">Game</span>
+                        </span>
+                        <span class="text-[11px] text-gray-400 tracking-widest uppercase">México Store</span>
+                    </div>
+                </button>
+
+                <!-- Menú de Navegación por Páginas (Desktop) -->
+                <nav class="hidden md:flex items-center space-x-2 lg:space-x-6">
+                    <button onclick="navegarA('inicio')" data-nav="inicio" class="nav-link px-3 py-2 rounded-xl text-sm font-semibold text-brand-accent bg-brand-accent/10 transition-all flex items-center gap-1.5">
+                        <i class="fa-solid fa-house text-xs"></i> Inicio
+                    </button>
+                    <button onclick="navegarA('catalogo')" data-nav="catalogo" class="nav-link px-3 py-2 rounded-xl text-sm font-medium text-gray-300 hover:text-white hover:bg-gray-800/60 transition-all flex items-center gap-1.5">
+                        <i class="fa-solid fa-gamepad text-xs"></i> Tienda / Catálogo
+                    </button>
+                    <button onclick="navegarA('soporte')" data-nav="soporte" class="nav-link px-3 py-2 rounded-xl text-sm font-medium text-gray-300 hover:text-white hover:bg-gray-800/60 transition-all flex items-center gap-1.5">
+                        <i class="fa-solid fa-headset text-xs"></i> Soporte y Teléfono
+                    </button>
+                </nav>
+
+                <!-- Acciones de Usuario: Teléfono, Página Login, Carrito/Checkout -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <a href="tel:+525589504321" class="hidden xl:flex items-center gap-2 text-xs bg-gray-800/80 hover:bg-gray-800 border border-gray-700 px-3 py-2 rounded-xl text-gray-300 transition-colors" title="Línea directa México">
+                        <i class="fa-solid fa-phone-volume text-brand-accent"></i>
+                        <span>+52 (55) 8950-4321</span>
+                    </a>
+
+                    <!-- Botón que lleva a la Página de Iniciar Sesión -->
+                    <button onclick="navegarA('login')" data-nav="login" id="btn-auth-header" class="nav-link flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-gray-800 hover:bg-gray-700 border border-gray-700 text-sm font-medium text-white transition-all">
+                        <i class="fa-regular fa-user text-brand-accent"></i>
+                        <span id="auth-header-text" class="hidden sm:inline">Iniciar Sesión</span>
+                    </button>
+
+                    <!-- Botón Carrito (Abre resumen lateral o lleva directo a Checkout) -->
+                    <button onclick="toggleCarrito()" class="relative p-2.5 rounded-xl bg-brand-accent hover:bg-brand-accentHover text-brand-dark font-bold transition-all shadow-lg shadow-brand-accent/20 flex items-center gap-2">
+                        <i class="fa-solid fa-cart-shopping text-lg"></i>
+                        <span id="cart-badge" class="bg-brand-dark text-white text-xs font-bold px-2 py-0.5 rounded-full">0</span>
+                    </button>
+
+                    <!-- Menú Móvil -->
+                    <button onclick="toggleMobileMenu()" class="md:hidden p-2.5 rounded-xl bg-gray-800 text-gray-300 hover:text-white">
+                        <i class="fa-solid fa-bars text-lg"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menú Desplegable Móvil -->
+        <div id="mobile-menu" class="hidden md:hidden bg-brand-card border-b border-gray-800 px-4 pt-2 pb-5 space-y-2">
+            <button onclick="navegarA('inicio'); toggleMobileMenu();" class="w-full text-left block px-3 py-2.5 rounded-xl text-base font-medium text-white hover:bg-gray-800">
+                <i class="fa-solid fa-house mr-2 text-brand-accent"></i> Página de Inicio
+            </button>
+            <button onclick="navegarA('catalogo'); toggleMobileMenu();" class="w-full text-left block px-3 py-2.5 rounded-xl text-base font-medium text-gray-300 hover:bg-gray-800">
+                <i class="fa-solid fa-gamepad mr-2 text-brand-accent"></i> Catálogo de Videojuegos
+            </button>
+            <button onclick="navegarA('checkout'); toggleMobileMenu();" class="w-full text-left block px-3 py-2.5 rounded-xl text-base font-medium text-gray-300 hover:bg-gray-800">
+                <i class="fa-solid fa-credit-card mr-2 text-brand-accent"></i> Pagar y Envío
+            </button>
+            <button onclick="navegarA('soporte'); toggleMobileMenu();" class="w-full text-left block px-3 py-2.5 rounded-xl text-base font-medium text-gray-300 hover:bg-gray-800">
+                <i class="fa-solid fa-headset mr-2 text-brand-accent"></i> Soporte al Cliente
+            </button>
+            <button onclick="navegarA('login'); toggleMobileMenu();" class="w-full text-left block px-3 py-2.5 rounded-xl text-base font-medium text-gray-300 hover:bg-gray-800">
+                <i class="fa-solid fa-user mr-2 text-brand-accent"></i> Iniciar Sesión / Cuenta
+            </button>
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         CONTENEDOR PRINCIPAL DE VISTAS (PÁGINAS INDEPENDIENTES)
+    ====================================================================== -->
+    <main class="flex-1">
+
+        <!-- =================================================================
+             PÁGINA 1: INICIO (HOME)
+        ================================================================== -->
+        <div id="page-inicio" class="page-view active">
+            <section class="relative overflow-hidden pt-10 pb-16 lg:pt-16 lg:pb-24">
+                <div class="absolute top-0 left-1/4 w-96 h-96 bg-brand-accent/10 rounded-full blur-3xl -z-10"></div>
+                <div class="absolute bottom-0 right-1/4 w-96 h-96 bg-brand-secondary/10 rounded-full blur-3xl -z-10"></div>
+
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                        
+                        <!-- Texto Principal -->
+                        <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+                            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-accent/10 border border-brand-accent/30 text-brand-accent text-xs font-semibold uppercase tracking-wider">
+                                <span class="w-2 h-2 rounded-full bg-brand-accent animate-ping"></span>
+                                Tienda Oficial en México • Envíos a todo el país
+                            </div>
+                            
+                            <h1 class="font-display font-bold text-4xl sm:text-6xl lg:text-7xl text-white uppercase leading-tight">
+                                Domina la Cancha en <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-accent to-brand-secondary">The Sports Game</span>
+                            </h1>
+                            
+                            <p class="text-gray-400 text-base sm:text-lg max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                                Compra tus videojuegos deportivos favoritos en <strong>Pesos Mexicanos ($ MXN)</strong>. Entrega física a domicilio en toda la República Mexicana o activación digital inmediata con pago seguro con tarjeta.
+                            </p>
+                            
+                            <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
+                                <button onclick="navegarA('catalogo')" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-brand-accent hover:bg-brand-accentHover text-brand-dark font-bold text-base transition-all shadow-lg shadow-brand-accent/25 flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-gamepad"></i> Ir al Catálogo de Juegos
+                                </button>
+                                <button onclick="navegarA('soporte')" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-gray-800 hover:bg-gray-700 border border-gray-700 text-white font-semibold text-base transition-all flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-headset text-brand-accent"></i> Soporte al Cliente
+                                </button>
+                            </div>
+
+                            <!-- Indicadores de Confianza -->
+                            <div class="grid grid-cols-3 gap-4 pt-6 border-t border-gray-800/80 max-w-lg mx-auto lg:mx-0">
+                                <div>
+                                    <p class="font-display font-bold text-2xl text-white">$ MXN</p>
+                                    <p class="text-xs text-gray-400">Precios con IVA</p>
+                                </div>
+                                <div>
+                                    <p class="font-display font-bold text-2xl text-brand-accent">Envío Express</p>
+                                    <p class="text-xs text-gray-400">A tu domicilio en MX</p>
+                                </div>
+                                <div>
+                                    <p class="font-display font-bold text-2xl text-white">24/7</p>
+                                    <p class="text-xs text-gray-400">Atención telefónica</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tarjeta Destacada -->
+                        <div class="lg:col-span-5">
+                            <div class="bg-brand-card border border-gray-800 rounded-3xl p-5 shadow-2xl relative group">
+                                <div class="absolute -top-3 -right-3 bg-gradient-to-r from-amber-500 to-orange-600 text-white text-xs font-bold px-4 py-1.5 rounded-full shadow-lg uppercase tracking-wider">
+                                    Edición Física + Digital
+                                </div>
+                                
+                                <div class="relative rounded-2xl overflow-hidden aspect-video mb-5 bg-gray-900">
+                                    <img src="https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=800&q=80" 
+                                         onerror="this.src='https://placehold.co/800x450/111827/10B981?text=EA+SPORTS+FC+26'"
+                                         alt="EA SPORTS FC 26" 
+                                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                                    <div class="absolute inset-0 bg-gradient-to-t from-brand-card via-transparent to-transparent"></div>
+                                    <span class="absolute bottom-3 left-3 bg-brand-dark/80 backdrop-blur-sm text-brand-accent text-xs font-semibold px-3 py-1 rounded-lg border border-brand-accent/30">
+                                        PS5 • Xbox Series X • Switch • PC
+                                    </span>
+                                </div>
+
+                                <div class="space-y-3">
+                                    <div>
+                                        <h3 class="font-display font-bold text-2xl text-white">EA SPORTS FC™ 26 Ultimate</h3>
+                                        <p class="text-sm text-gray-400">Edición física con portada oficial, Liga MX y envío a domicilio en México.</p>
+                                    </div>
+                                    
+                                    <div class="flex items-center justify-between pt-3 border-t border-gray-800">
+                                        <div>
+                                            <span class="text-xs text-gray-400 line-through block">$1,699.00 MXN</span>
+                                            <span class="font-display font-bold text-3xl text-brand-accent">$1,399.00 <span class="text-sm font-sans text-gray-300">MXN</span></span>
+                                        </div>
+                                        <button onclick="comprarDirecto(1)" class="px-5 py-3 rounded-xl bg-brand-accent hover:bg-brand-accentHover text-brand-dark font-bold text-sm transition-all flex items-center gap-2 shadow-lg shadow-brand-accent/20">
+                                            <i class="fa-solid fa-credit-card"></i> Comprar Ahora
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Accesos Directos a las Páginas de la Plataforma -->
+                    <div class="mt-20 grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div onclick="navegarA('catalogo')" class="cursor-pointer bg-brand-card hover:bg-gray-800/90 border border-gray-800 hover:border-brand-accent/50 p-6 rounded-2xl transition-all group">
+                            <div class="w-12 h-12 rounded-xl bg-brand-accent/15 text-brand-accent flex items-center justify-center text-xl mb-4 group-hover:scale-110 transition-transform">
+                                <i class="fa-solid fa-store"></i>
+                            </div>
+                            <h3 class="font-display font-bold text-xl text-white uppercase">1. Explora la Tienda</h3>
+                            <p class="text-sm text-gray-400 mt-1">Filtra por fútbol, basquetbol, automovilismo y combate con precios en MXN.</p>
+                            <span class="inline-block mt-4 text-xs font-bold text-brand-accent group-hover:translate-x-1 transition-transform">Ir al catálogo →</span>
+                        </div>
+
+                        <div onclick="navegarA('login')" class="cursor-pointer bg-brand-card hover:bg-gray-800/90 border border-gray-800 hover:border-brand-secondary/50 p-6 rounded-2xl transition-all group">
+                            <div class="w-12 h-12 rounded-xl bg-brand-secondary/15 text-brand-secondary flex items-center justify-center text-xl mb-4 group-hover:scale-110 transition-transform">
+                                <i class="fa-solid fa-user-check"></i>
+                            </div>
+                            <h3 class="font-display font-bold text-xl text-white uppercase">2. Tu Cuenta Gamer</h3>
+                            <p class="text-sm text-gray-400 mt-1">Inicia sesión o regístrate para guardar tus direcciones de entrega y pedidos.</p>
+                            <span class="inline-block mt-4 text-xs font-bold text-brand-secondary group-hover:translate-x-1 transition-transform">Iniciar sesión →</span>
+                        </div>
+
+                        <div onclick="navegarA('soporte')" class="cursor-pointer bg-brand-card hover:bg-gray-800/90 border border-gray-800 hover:border-amber-500/50 p-6 rounded-2xl transition-all group">
+                            <div class="w-12 h-12 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center text-xl mb-4 group-hover:scale-110 transition-transform">
+                                <i class="fa-solid fa-phone-volume"></i>
+                            </div>
+                            <h3 class="font-display font-bold text-xl text-white uppercase">3. Soporte y Atención</h3>
+                            <p class="text-sm text-gray-400 mt-1">Llámanos al +52 (55) 8950-4321 o envía un ticket de asistencia técnica.</p>
+                            <span class="inline-block mt-4 text-xs font-bold text-amber-400 group-hover:translate-x-1 transition-transform">Contactar soporte →</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- =================================================================
+             PÁGINA 2: CATÁLOGO DE VIDEOJUEGOS
+        ================================================================== -->
+        <div id="page-catalogo" class="page-view">
+            <section class="py-10">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    
+                    <!-- Breadcrumb / Botón Volver al Inicio -->
+                    <div class="flex items-center justify-between mb-6 pb-4 border-b border-gray-800">
+                        <button onclick="navegarA('inicio')" class="inline-flex items-center gap-2 text-sm font-semibold text-gray-300 hover:text-brand-accent transition-colors">
+                            <i class="fa-solid fa-arrow-left"></i> Volver al Inicio
+                        </button>
+                        <span class="text-xs text-gray-500">Inicio / <span class="text-brand-accent">Catálogo Oficial MXN</span></span>
+                    </div>
+
+                    <!-- Encabezado y Buscador -->
+                    <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+                        <div>
+                            <span class="text-brand-accent font-semibold text-xs uppercase tracking-wider">Ediciones Físicas y Digitales</span>
+                            <h1 class="font-display font-bold text-3xl sm:text-5xl text-white uppercase mt-1">
+                                Catálogo de Videojuegos
+                            </h1>
+                            <p class="text-gray-400 text-sm mt-1">Selecciona tus juegos y procede al pago con tarjeta y envío a domicilio en México.</p>
+                        </div>
+
+                        <div class="relative w-full md:w-80">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+                            <input type="text" id="search-input" onkeyup="filtrarJuegos()" placeholder="Buscar por nombre, consola o deporte..." 
+                                   class="w-full bg-brand-card border border-gray-700 focus:border-brand-accent rounded-xl pl-10 pr-4 py-3 text-sm text-white placeholder-gray-500 focus:outline-none transition-colors">
+                        </div>
+                    </div>
+
+                    <!-- Pestañas de Categorías -->
+                    <div class="flex flex-wrap gap-2 mb-8" id="category-filters">
+                        <button onclick="seleccionarCategoria('Todos', this)" class="cat-btn active px-4 py-2 rounded-xl text-sm font-semibold bg-brand-accent text-brand-dark transition-all">
+                            Todas las Plataformas
+                        </button>
+                        <button onclick="seleccionarCategoria('PlayStation', this)" class="cat-btn px-4 py-2 rounded-xl text-sm font-medium bg-gray-800 text-gray-300 hover:bg-gray-700 transition-all flex items-center gap-1.5">
+                            <i class="fa-brands fa-playstation text-blue-400"></i> PlayStation 5
+                        </button>
+                        <button onclick="seleccionarCategoria('Xbox', this)" class="cat-btn px-4 py-2 rounded-xl text-sm font-medium bg-gray-800 text-gray-300 hover:bg-gray-700 transition-all flex items-center gap-1.5">
+                            <i class="fa-brands fa-xbox text-emerald-400"></i> Xbox Series X|S
+                        </button>
+                        <button onclick="seleccionarCategoria('Switch', this)" class="cat-btn px-4 py-2 rounded-xl text-sm font-medium bg-gray-800 text-gray-300 hover:bg-gray-700 transition-all flex items-center gap-1.5">
+                            <i class="fa-solid fa-gamepad text-red-400"></i> Nintendo Switch
+                        </button>
+                        <button onclick="seleccionarCategoria('PC', this)" class="cat-btn px-4 py-2 rounded-xl text-sm font-medium bg-gray-800 text-gray-300 hover:bg-gray-700 transition-all flex items-center gap-1.5">
+                            <i class="fa-solid fa-desktop text-purple-400"></i> PC Gaming
+                        </button>
+                    </div>
+
+                    <!-- Grid de Videojuegos -->
+                    <div id="games-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <!-- Renderizado dinámico -->
+                    </div>
+
+                    <!-- Sin resultados -->
+                    <div id="no-results" class="hidden text-center py-12 bg-brand-card rounded-2xl border border-gray-800">
+                        <i class="fa-solid fa-face-frown text-4xl text-gray-600 mb-3"></i>
+                        <p class="text-gray-300 font-medium">No encontramos videojuegos con esa búsqueda.</p>
+                        <button onclick="resetearFiltros()" class="mt-3 text-sm text-brand-accent hover:underline">Mostrar todos los juegos</button>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- =================================================================
+             PÁGINA 3: CHECKOUT PROFESIONAL (PAGO CON TARJETA Y DIRECCIÓN DE ENTREGA)
+        ================================================================== -->
+        <div id="page-checkout" class="page-view">
+            <section class="py-10">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    
+                    <!-- Navegación Superior -->
+                    <div class="flex flex-wrap items-center justify-between gap-4 mb-8 pb-4 border-b border-gray-800">
+                        <div class="flex items-center gap-4">
+                            <button onclick="navegarA('catalogo')" class="inline-flex items-center gap-2 text-sm font-semibold text-gray-300 hover:text-brand-accent transition-colors">
+                                <i class="fa-solid fa-arrow-left"></i> Seguir Comprando
+                            </button>
+                            <span class="text-gray-700">|</span>
+                            <button onclick="navegarA('inicio')" class="inline-flex items-center gap-1.5 text-sm font-medium text-gray-400 hover:text-white transition-colors">
+                                <i class="fa-solid fa-house text-xs"></i> Volver al Inicio
+                            </button>
+                        </div>
+                        <div class="flex items-center gap-2 text-xs text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-3 py-1.5 rounded-lg">
+                            <i class="fa-solid fa-shield-halved"></i> Pago Encriptado SSL 256-bit
+                        </div>
+                    </div>
+
+                    <h1 class="font-display font-bold text-3xl sm:text-4xl text-white uppercase mb-8">
+                        Finalizar Compra y Envío
+                    </h1>
+
+                    <!-- Contenido Checkout -->
+                    <div id="checkout-empty-state" class="hidden text-center py-16 bg-brand-card border border-gray-800 rounded-3xl space-y-4">
+                        <i class="fa-solid fa-cart-arrow-down text-5xl text-gray-600"></i>
+                        <h3 class="font-display font-bold text-2xl text-white">No tienes juegos en tu orden</h3>
+                        <p class="text-sm text-gray-400 max-w-md mx-auto">Agrega al menos un videojuego de nuestro catálogo para ingresar tu dirección de entrega y datos de tarjeta.</p>
+                        <button onclick="navegarA('catalogo')" class="px-6 py-3 rounded-xl bg-brand-accent hover:bg-brand-accentHover text-brand-dark font-bold text-sm transition-all">
+                            Explorar Catálogo
+                        </button>
+                    </div>
+
+                    <form id="checkout-form" onsubmit="procesarPagoCompleto(event)" class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                        
+                        <!-- Columna Izquierda (7 cols): Dirección de Entrega + Tarjeta de Crédito/Débito -->
+                        <div class="lg:col-span-7 space-y-8">
+                            
+                            <!-- BLOQUE 1: DIRECCIÓN DE ENTREGA EN MÉXICO -->
+                            <div class="bg-brand-card border border-gray-800 rounded-3xl p-6 sm:p-8 space-y-5 shadow-xl">
+                                <div class="flex items-center gap-3 pb-3 border-b border-gray-800">
+                                    <div class="w-9 h-9 rounded-xl bg-brand-accent/20 text-brand-accent flex items-center justify-center font-bold">1</div>
+                                    <div>
+                                        <h2 class="font-display font-bold text-xl text-white uppercase">Dirección de Entrega</h2>
+                                        <p class="text-xs text-gray-400">¿A dónde enviaremos tu paquete y recibo oficial?</p>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div class="sm:col-span-2">
+                                        <label class="block text-xs font-medium text-gray-400 mb-1.5">Nombre Completo de quien recibe *</label>
+                                        <input type="text" id="ship-fullname" required placeholder="Ej. Alejandro Ramírez Hernández" 
+                                               class="w-full bg-brand-dark border border-gray-700 focus:border-brand-accent rounded-xl px-4 py-3 text-sm text-white focus:outline-none">
+                                    </div>
+
+                                    <div class="sm:col-span-2">
+                                        <label class="block text-xs font-medium text-gray-400 mb-1.5">Calle, Número Exterior e Interior *</label>
+                                        <input type="text" id="ship-street" required placeholder="Ej. Av. Paseo de la Reforma 222, Depto 4B" 
+                                               class="w-full bg-brand-dark border border-gray-700 focus:border-brand-accent rounded-xl px-4 py-3 text-sm text-white focus:outline-none">
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-xs font-medium text-gray-400 mb-1.5">Colonia / Fraccionamiento *</label>
+                                        <input type="text" id="ship-colony" required placeholder="Ej. Juárez / Centro" 
+                                               class="w-full bg-brand-dark border border-gray-700 focus:border-brand-accent rounded-xl px-4 py-3 text-sm text-white focus:outline-none">
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-xs font-medium text-gray-400 mb-1.5">Código Postal (C.P.) *</label>
+                                        <input type="text" id="ship-zip" required maxlength="5" pattern="[0-9]{5}" placeholder="Ej. 06600" 
+                                               class="w-full bg-brand-dark border border-gray-700 focus:border-brand-accent rounded-xl px-4 py-3 text-sm text-white focus:outline-none">
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-xs font-medium text-gray-400 mb-1.5">Ciudad / Municipio *</label>
+                                        <input type="text" id="ship-city" required placeholder="Ej. Ciudad de México / Atizapán" 
+                                               class="w-full bg-brand-dark border border-gray-700 focus:border-brand-accent rounded-xl px-4 py-3 text-sm text-white focus:outline-none">
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-xs font-medium text-gray-400 mb-1.5">Estado de la República *</label>
+                                        <select id="ship-state" required class="w-full bg-brand-dark border border-gray-700 focus:border-brand-accent rounded-xl px-4 py-3 text-sm text-white focus:outline-none">
+                                            <option value="">Selecciona un estado...</option>
+                                            <option value="Ciudad de México">Ciudad de México (CDMX)</option>
+                                            <option value="Estado de México">Estado de México</option>
+                                            <option value="Jalisco">Jalisco</option>
+                                            <option value="Nuevo León">Nuevo León</option>
+                                            <option value="Puebla">Puebla</option>
+                                            <option value="Querétaro">Querétaro</option>
+                                            <option value="Guanajuato">Guanajuato</option>
+                                            <option value="Yucatán">Yucatán</option>
+                                            <option value="Baja California">Baja California</option>
+                                            <option value="Otro Estado">Otro Estado de México</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="sm:col-span-2">
+                                        <label class="block text-xs font-medium text-gray-400 mb-1.5">Teléfono de Contacto para Repartidor *</label>
+                                        <input type="tel" id="ship-phone" required placeholder="Ej. 55 4433 2211" 
+                                               class="w-full bg-brand-dark border border-gray-700 focus:border-brand-accent rounded-xl px-4 py-3 text-sm text-white focus:outline-none">
+                                    </div>
+
+                                    <div class="sm:col-span-2">
+                                        <label class="block text-xs font-medium text-gray-400 mb-1.5">Referencias de Entrega (Opcional)</label>
+                                        <input type="text" id="ship-refs" placeholder="Ej. Portón negro frente al parque, tocar timbre 2" 
+                                               class="w-full bg-brand-dark border border-gray-700 focus:border-brand-accent rounded-xl px-4 py-3 text-sm text-white focus:outline-none">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- BLOQUE 2: PAGO CON TARJETA DE CRÉDITO O DÉBITO -->
+                            <div class="bg-brand-card border border-gray-800 rounded-3xl p-6 sm:p-8 space-y-6 shadow-xl">
+                                <div class="flex items-center justify-between pb-3 border-b border-gray-800">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-9 h-9 rounded-xl bg-brand-secondary/20 text-brand-secondary flex items-center justify-center font-bold">2</div>
+                                        <div>
+                                            <h2 class="font-display font-bold text-xl text-white uppercase">Pago con Tarjeta</h2>
+                                            <p class="text-xs text-gray-400">Crédito o Débito (Visa, Mastercard, AMEX)</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-2 text-2xl text-gray-300">
+                                        <i class="fa-brands fa-cc-visa"></i>
+                                        <i class="fa-brands fa-cc-mastercard"></i>
+                                        <i class="fa-brands fa-cc-amex"></i>
+                                    </div>
+                                </div>
+
+                                <!-- Vista Previa Visual Interactiva de la Tarjeta -->
+                                <div class="max-w-sm mx-auto bg-gradient-to-br from-gray-800 via-gray-900 to-black border border-gray-700 rounded-2xl p-6 shadow-2xl relative overflow-hidden">
+                                    <div class="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-brand-accent/15 blur-xl"></div>
+                                    <div class="flex justify-between items-center mb-6">
+                                        <i class="fa-solid fa-microchip text-amber-400 text-3xl"></i>
+                                        <span id="card-preview-brand" class="font-display font-bold text-lg text-gray-300 tracking-wider">TARJETA MXN</span>
+                                    </div>
+                                    <div id="card-preview-number" class="font-mono text-lg sm:text-xl tracking-widest text-white mb-6">
+                                        •••• •••• •••• ••••
+                                    </div>
+                                    <div class="flex justify-between items-end text-xs">
+                                        <div>
+                                            <span class="text-gray-500 block text-[10px] uppercase">Titular de la Tarjeta</span>
+                                            <span id="card-preview-name" class="font-semibold text-gray-200 uppercase tracking-wider">NOMBRE DEL TITULAR</span>
+                                        </div>
+                                        <div>
+                                            <span class="text-gray-500 block text-[10px] uppercase">Expira</span>
+                                            <span id="card-preview-exp" class="font-mono font-semibold text-gray-200">MM/AA</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Campos de Formulario de Tarjeta -->
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                                    <div class="sm:col-span-2">
+                                        <label class="block text-xs font-medium text-gray-400 mb-1.5">Número de Tarjeta *</label>
+                                        <div class="relative">
+                                            <input type="text" id="card-number" required maxlength="19" oninput="formatearNumeroTarjeta(this)" placeholder="4555 1234 5678 9010" 
+                                                   class="w-full bg-brand-dark border border-gray-700 focus:border-brand-accent rounded-xl pl-4 pr-10 py-3 font-mono text-sm text-white focus:outline-none">
+                                            <i class="fa-regular fa-credit-card absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-500"></i>
+                                        </div>
+                                    </div>
+
+                                    <div class="sm:col-span-2">
+                                        <label class="block text-xs font-medium text-gray-400 mb-1.5">Nombre como aparece en la tarjeta *</label>
+                                        <input type="text" id="card-holder" required oninput="actualizarTitularTarjeta(this)" placeholder="ALEJANDRO RAMIREZ" 
+                                               class="w-full bg-brand-dark border border-gray-700 focus:border-brand-accent rounded-xl px-4 py-3 text-sm text-white uppercase focus:outline-none">
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-xs font-medium text-gray-400 mb-1.5">Fecha de Vencimiento (MM/AA) *</label>
+                                        <input type="text" id="card-expiry" required maxlength="5" oninput="formatearExpiracion(this)" placeholder="08/29" 
+                                               class="w-full bg-brand-dark border border-gray-700 focus:border-brand-accent rounded-xl px-4 py-3 font-mono text-sm text-white focus:outline-none">
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-xs font-medium text-gray-400 mb-1.5">Código de Seguridad (CVV) *</label>
+                                        <div class="relative">
+                                            <input type="password" id="card-cvv" required maxlength="4" pattern="[0-9]{3,4}" placeholder="123" 
+                                                   class="w-full bg-brand-dark border border-gray-700 focus:border-brand-accent rounded-xl px-4 py-3 font-mono text-sm text-white focus:outline-none">
+                                            <i class="fa-solid fa-lock absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-500 text-xs"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Columna Derecha (5 cols): Resumen del Pedido en Pesos Mexicanos -->
+                        <div class="lg:col-span-5">
+                            <div class="bg-brand-card border border-gray-800 rounded-3xl p-6 sm:p-8 space-y-6 sticky top-28 shadow-xl">
+                                <h3 class="font-display font-bold text-2xl text-white uppercase border-b border-gray-800 pb-3">
+                                    Resumen de tu Orden
+                                </h3>
+
+                                <!-- Lista de productos en checkout -->
+                                <div id="checkout-items-list" class="space-y-3 max-h-64 overflow-y-auto pr-1">
+                                    <!-- Renderizado dinámico -->
+                                </div>
+
+                                <!-- Desglose de Precios MXN -->
+                                <div class="space-y-2.5 pt-4 border-t border-gray-800 text-sm">
+                                    <div class="flex justify-between text-gray-400">
+                                        <span>Subtotal Productos:</span>
+                                        <span id="checkout-subtotal">$0.00 MXN</span>
+                                    </div>
+                                    <div class="flex justify-between text-gray-400">
+                                        <span>Envío Asegurado a Domicilio:</span>
+                                        <span class="text-brand-accent font-semibold">GRATIS ($0.00 MXN)</span>
+                                    </div>
+                                    <div class="flex justify-between text-gray-400">
+                                        <span>IVA (16% Incluido):</span>
+                                        <span>Incluido</span>
+                                    </div>
+                                    <div class="flex justify-between items-center pt-3 border-t border-gray-800">
+                                        <span class="font-bold text-base text-white">Total a Pagar:</span>
+                                        <span id="checkout-total" class="font-display font-bold text-3xl text-brand-accent">$0.00 MXN</span>
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="w-full py-4 rounded-xl bg-brand-accent hover:bg-brand-accentHover text-brand-dark font-bold text-base transition-all shadow-lg shadow-brand-accent/25 flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-lock"></i> Confirmar y Pagar Pedido
+                                </button>
+
+                                <p class="text-[11px] text-center text-gray-500">
+                                    Al confirmar tu compra aceptas nuestros términos de envío en México. Recibirás tu guía de rastreo y código digital al instante.
+                                </p>
+                            </div>
+                        </div>
+
+                    </form>
+                </div>
+            </section>
+        </div>
+
+        <!-- =================================================================
+             PÁGINA 4: SOPORTE AL CLIENTE Y ATENCIÓN TELEFÓNICA
+        ================================================================== -->
+        <div id="page-soporte" class="page-view">
+            <section class="py-10">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    
+                    <!-- Breadcrumb / Botón Volver al Inicio -->
+                    <div class="flex items-center justify-between mb-6 pb-4 border-b border-gray-800">
+                        <button onclick="navegarA('inicio')" class="inline-flex items-center gap-2 text-sm font-semibold text-gray-300 hover:text-brand-accent transition-colors">
+                            <i class="fa-solid fa-arrow-left"></i> Volver al Inicio
+                        </button>
+                        <span class="text-xs text-gray-500">Inicio / <span class="text-brand-accent">Soporte al Cliente</span></span>
+                    </div>
+
+                    <div class="text-center max-w-2xl mx-auto mb-12">
+                        <span class="text-brand-accent font-semibold text-xs uppercase tracking-wider">Asistencia Personalizada</span>
+                        <h1 class="font-display font-bold text-3xl sm:text-5xl text-white uppercase mt-1">
+                            Soporte al Cliente 24/7
+                        </h1>
+                        <p class="text-gray-400 text-sm mt-2">
+                            Estamos para ayudarte con tus compras en Pesos Mexicanos, seguimiento de envíos a domicilio o activación de juegos.
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                        <!-- Teléfono Oficial y FAQ -->
+                        <div class="lg:col-span-5 space-y-6">
+                            <div class="bg-brand-card border border-brand-accent/40 rounded-3xl p-6 shadow-xl">
+                                <div class="flex items-center gap-4 mb-4">
+                                    <div class="w-12 h-12 rounded-xl bg-brand-accent/20 text-brand-accent flex items-center justify-center text-xl">
+                                        <i class="fa-solid fa-phone-volume"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-bold text-lg text-white">Teléfono de Atención México</h3>
+                                        <p class="text-xs text-gray-400">Lunes a Domingo • 24 Horas</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="bg-brand-dark border border-gray-800 rounded-2xl p-4 flex items-center justify-between gap-2">
+                                    <div>
+                                        <span class="text-xs text-gray-500 block">Línea directa sin costo:</span>
+                                        <a href="tel:+525589504321" class="font-display font-bold text-2xl text-brand-accent hover:underline">
+                                            +52 (55) 8950-4321
+                                        </a>
+                                    </div>
+                                    <button onclick="copiarTelefono()" class="px-3.5 py-2.5 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-200 text-xs font-semibold transition-colors flex items-center gap-1.5">
+                                        <i class="fa-regular fa-copy"></i> Copiar
+                                    </button>
+                                </div>
+
+                                <div class="mt-4 pt-4 border-t border-gray-800 flex items-center justify-between text-xs text-gray-400">
+                                    <span><i class="fa-solid fa-envelope text-brand-accent mr-1.5"></i> soporte@thesportsgame.mx</span>
+                                    <span class="text-emerald-400 font-semibold">● Línea Disponible</span>
+                                </div>
+                            </div>
+
+                            <!-- Preguntas Frecuentes -->
+                            <div class="bg-brand-card border border-gray-800 rounded-3xl p-6 space-y-4">
+                                <h3 class="font-bold text-white text-base flex items-center gap-2">
+                                    <i class="fa-solid fa-circle-question text-brand-secondary"></i> Preguntas Frecuentes
+                                </h3>
+                                
+                                <details class="group bg-brand-dark rounded-xl p-4 border border-gray-800 cursor-pointer" open>
+                                    <summary class="font-semibold text-sm text-gray-200 flex justify-between items-center list-none">
+                                        <span>¿Cuánto tarda el envío a mi domicilio?</span>
+                                        <i class="fa-solid fa-chevron-down text-xs text-gray-500 group-open:rotate-180 transition-transform"></i>
+                                    </summary>
+                                    <p class="text-xs text-gray-400 mt-2.5 leading-relaxed">
+                                        Para CDMX y Área Metropolitana entregamos en 24 horas hábiles. Para el resto de la República Mexicana el envío tarda de 2 a 3 días hábiles sin costo adicional.
+                                    </p>
+                                </details>
+
+                                <details class="group bg-brand-dark rounded-xl p-4 border border-gray-800 cursor-pointer">
+                                    <summary class="font-semibold text-sm text-gray-200 flex justify-between items-center list-none">
+                                        <span>¿Es seguro pagar con mi tarjeta en pesos mexicanos?</span>
+                                        <i class="fa-solid fa-chevron-down text-xs text-gray-500 group-open:rotate-180 transition-transform"></i>
+                                    </summary>
+                                    <p class="text-xs text-gray-400 mt-2.5 leading-relaxed">
+                                        Sí, todas las transacciones se procesan en Pesos Mexicanos ($ MXN) con cifrado bancario SSL y protección al comprador.
+                                    </p>
+                                </details>
+                            </div>
+                        </div>
+
+                        <!-- Formulario de Ticket de Soporte -->
+                        <div class="lg:col-span-7">
+                            <form onsubmit="enviarTicketSoporte(event)" class="bg-brand-card border border-gray-800 rounded-3xl p-6 sm:p-8 space-y-5 shadow-xl">
+                                <h3 class="font-display font-bold text-2xl text-white uppercase">Crear Ticket de Soporte</h3>
+                                
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-medium text-gray-400 mb-1.5">Nombre Completo *</label>
+                                        <input type="text" id="support-name" required placeholder="Ej. Carlos Mendoza" 
+                                               class="w-full bg-brand-dark border border-gray-700 focus:border-brand-accent rounded-xl px-4 py-3 text-sm text-white focus:outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-medium text-gray-400 mb-1.5">Correo Electrónico *</label>
+                                        <input type="email" id="support-email" required placeholder="carlos@ejemplo.com.mx" 
+                                               class="w-full bg-brand-dark border border-gray-700 focus:border-brand-accent rounded-xl px-4 py-3 text-sm text-white focus:outline-none">
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-medium text-gray-400 mb-1.5">Teléfono de Contacto</label>
+                                        <input type="tel" id="support-phone" placeholder="55 1234 5678" 
+                                               class="w-full bg-brand-dark border border-gray-700 focus:border-brand-accent rounded-xl px-4 py-3 text-sm text-white focus:outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-medium text-gray-400 mb-1.5">Área de Ayuda</label>
+                                        <select id="support-topic" class="w-full bg-brand-dark border border-gray-700 focus:border-brand-accent rounded-xl px-4 py-3 text-sm text-white focus:outline-none">
+                                            <option value="envio">Seguimiento de envío a domicilio</option>
+                                            <option value="pago">Dudas con pago con tarjeta MXN</option>
+                                            <option value="garantia">Garantía y devoluciones</option>
+                                            <option value="cuenta">Soporte de cuenta / inicio de sesión</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-medium text-gray-400 mb-1.5">Mensaje Detallado *</label>
+                                    <textarea id="support-message" rows="4" required placeholder="Escribe aquí tu consulta o número de orden..." 
+                                              class="w-full bg-brand-dark border border-gray-700 focus:border-brand-accent rounded-xl px-4 py-3 text-sm text-white focus:outline-none"></textarea>
+                                </div>
+
+                                <button type="submit" class="w-full py-4 rounded-xl bg-brand-accent hover:bg-brand-accentHover text-brand-dark font-bold text-sm transition-all shadow-lg shadow-brand-accent/20 flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-paper-plane"></i> Enviar Solicitud de Ayuda
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- =================================================================
+             PÁGINA 5: INICIO DE SESIÓN / REGISTRO / PERFIL DE USUARIO
+        ================================================================== -->
+        <div id="page-login" class="page-view">
+            <section class="py-12">
+                <div class="max-w-lg mx-auto px-4 sm:px-6">
+                    
+                    <!-- Botón Volver al Inicio -->
+                    <div class="mb-6">
+                        <button onclick="navegarA('inicio')" class="inline-flex items-center gap-2 text-sm font-semibold text-gray-300 hover:text-brand-accent transition-colors">
+                            <i class="fa-solid fa-arrow-left"></i> Volver al Inicio
+                        </button>
+                    </div>
+
+                    <!-- Vista si NO ha iniciado sesión -->
+                    <div id="auth-guest-view" class="bg-brand-card border border-gray-800 rounded-3xl p-6 sm:p-8 shadow-2xl">
+                        <div class="text-center mb-6">
+                            <div class="w-14 h-14 rounded-2xl bg-brand-accent/20 text-brand-accent flex items-center justify-center text-2xl mx-auto mb-3">
+                                <i class="fa-solid fa-user-shield"></i>
+                            </div>
+                            <h1 id="auth-page-title" class="font-display font-bold text-3xl text-white uppercase">Iniciar Sesión</h1>
+                            <p class="text-xs text-gray-400 mt-1">Accede a tu cuenta de The Sports Game México</p>
+                        </div>
+
+                        <!-- Pestañas Login / Registro -->
+                        <div class="grid grid-cols-2 gap-2 bg-brand-dark p-1.5 rounded-xl mb-6 border border-gray-800">
+                            <button id="tab-login" onclick="cambiarModoAuth('login')" class="py-2.5 rounded-lg text-xs font-bold bg-brand-accent text-brand-dark transition-all">
+                                Iniciar Sesión
+                            </button>
+                            <button id="tab-register" onclick="cambiarModoAuth('register')" class="py-2.5 rounded-lg text-xs font-medium text-gray-400 hover:text-white transition-all">
+                                Crear Cuenta
+                            </button>
+                        </div>
+
+                        <form onsubmit="procesarAuth(event)" class="space-y-4">
+                            <div id="register-name-field" class="hidden">
+                                <label class="block text-xs font-medium text-gray-400 mb-1.5">Nombre Completo / Gamertag</label>
+                                <input type="text" id="auth-name" placeholder="Ej. Carlos Striker" 
+                                       class="w-full bg-brand-dark border border-gray-700 focus:border-brand-accent rounded-xl px-4 py-3 text-sm text-white focus:outline-none">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-medium text-gray-400 mb-1.5">Correo Electrónico *</label>
+                                <input type="email" id="auth-email" required placeholder="jugador@thesportsgame.mx" 
+                                       class="w-full bg-brand-dark border border-gray-700 focus:border-brand-accent rounded-xl px-4 py-3 text-sm text-white focus:outline-none">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-medium text-gray-400 mb-1.5">Contraseña *</label>
+                                <input type="password" id="auth-password" required placeholder="••••••••" 
+                                       class="w-full bg-brand-dark border border-gray-700 focus:border-brand-accent rounded-xl px-4 py-3 text-sm text-white focus:outline-none">
+                            </div>
+
+                            <button type="submit" id="auth-submit-btn" class="w-full py-3.5 rounded-xl bg-brand-accent hover:bg-brand-accentHover text-brand-dark font-bold text-sm transition-all shadow-lg shadow-brand-accent/20">
+                                Entrar a mi Cuenta
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Vista si YA inició sesión (Panel de Perfil) -->
+                    <div id="auth-logged-view" class="hidden bg-brand-card border border-brand-accent/40 rounded-3xl p-6 sm:p-8 shadow-2xl text-center space-y-6">
+                        <div class="w-16 h-16 rounded-full bg-brand-accent/20 text-brand-accent flex items-center justify-center text-3xl mx-auto">
+                            <i class="fa-solid fa-user-check"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-brand-accent">Miembro Activo</span>
+                            <h2 id="profile-username" class="font-display font-bold text-3xl text-white mt-1">Jugador</h2>
+                            <p id="profile-email" class="text-sm text-gray-400">correo@ejemplo.com</p>
+                        </div>
+
+                        <div class="bg-brand-dark border border-gray-800 rounded-2xl p-4 text-left space-y-2 text-xs">
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Moneda configurada:</span>
+                                <span class="text-white font-semibold">Pesos Mexicanos ($ MXN)</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Nivel de Membresía:</span>
+                                <span class="text-brand-accent font-semibold">Gamer Pro México</span>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <button onclick="navegarA('catalogo')" class="flex-1 py-3 rounded-xl bg-brand-accent hover:bg-brand-accentHover text-brand-dark font-bold text-sm transition-all">
+                                Ir a la Tienda
+                            </button>
+                            <button onclick="cerrarSesion()" class="flex-1 py-3 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 font-semibold text-sm transition-all">
+                                Cerrar Sesión
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+        </div>
+
+        <!-- =================================================================
+             PÁGINA 6: CONFIRMACIÓN DE COMPRA EXITOSA (RECIBO COMPLETO)
+        ================================================================== -->
+        <div id="page-confirmacion" class="page-view">
+            <section class="py-12">
+                <div class="max-w-2xl mx-auto px-4 sm:px-6">
+                    <div class="bg-brand-card border border-brand-accent/40 rounded-3xl p-6 sm:p-10 shadow-2xl space-y-6">
+                        <div class="text-center space-y-2">
+                            <div class="w-16 h-16 rounded-full bg-brand-accent/20 text-brand-accent flex items-center justify-center text-3xl mx-auto">
+                                <i class="fa-solid fa-circle-check"></i>
+                            </div>
+                            <h1 class="font-display font-bold text-3xl sm:text-4xl text-white uppercase">¡Pedido Confirmado!</h1>
+                            <p class="text-sm text-gray-400">Gracias por comprar en <strong class="text-white">The Sports Game México</strong>.</p>
+                        </div>
+
+                        <!-- Detalles del Recibo: Pago con Tarjeta y Dirección de Entrega -->
+                        <div class="bg-brand-dark border border-gray-800 rounded-2xl p-5 space-y-4 text-xs sm:text-sm">
+                            <div class="flex justify-between pb-3 border-b border-gray-800">
+                                <span class="text-gray-400">Número de Orden:</span>
+                                <span id="receipt-folio" class="font-mono font-bold text-brand-accent">#TSG-90210</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Método de Pago:</span>
+                                <span id="receipt-card" class="font-semibold text-white">Tarjeta terminación •••• 0000</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Total Cobrado:</span>
+                                <span id="receipt-total" class="font-bold text-brand-accent text-base">$0.00 MXN</span>
+                            </div>
+                            <div class="pt-3 border-t border-gray-800">
+                                <span class="text-gray-400 block mb-1">Dirección de Entrega Programada:</span>
+                                <p id="receipt-address" class="text-gray-200 font-medium leading-relaxed"></p>
+                            </div>
+                            <div class="pt-3 border-t border-gray-800">
+                                <span class="text-gray-400 block mb-1">Código Digital de Respaldo:</span>
+                                <code class="block bg-gray-900 text-brand-accent p-2.5 rounded-xl text-center font-mono text-sm tracking-widest select-all">
+                                    TSG26-MXN-VIP-PLAY
+                                </code>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row gap-3 pt-2">
+                            <button onclick="navegarA('inicio')" class="flex-1 py-3.5 rounded-xl bg-brand-accent hover:bg-brand-accentHover text-brand-dark font-bold text-sm transition-all flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-house"></i> Volver al Inicio
+                            </button>
+                            <button onclick="navegarA('catalogo')" class="flex-1 py-3.5 rounded-xl bg-gray-800 hover:bg-gray-700 text-white font-semibold text-sm transition-all">
+                                Seguir Explorando Juegos
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+    </main>
+
+    <!-- =====================================================================
+         FOOTER GLOBAL CON BOTÓN PARA VOLVER AL INICIO
+    ====================================================================== -->
+    <footer class="bg-brand-dark border-t border-gray-800 pt-10 pb-8 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-6 pb-8 border-b border-gray-800">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-brand-accent flex items-center justify-center text-brand-dark font-bold">
+                        <i class="fa-solid fa-trophy"></i>
+                    </div>
+                    <div>
+                        <span class="font-display font-bold text-xl text-white uppercase">The Sports Game</span>
+                        <p class="text-xs text-gray-400">Tienda Oficial de Videojuegos Deportivos en México.</p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-center gap-6 text-sm text-gray-400">
+                    <button onclick="navegarA('inicio')" class="hover:text-brand-accent transition-colors">Inicio</button>
+                    <button onclick="navegarA('catalogo')" class="hover:text-brand-accent transition-colors">Catálogo</button>
+                    <button onclick="navegarA('checkout')" class="hover:text-brand-accent transition-colors">Pagar Pedido</button>
+                    <button onclick="navegarA('soporte')" class="hover:text-brand-accent transition-colors">Soporte</button>
+                    <button onclick="navegarA('login')" class="hover:text-brand-accent transition-colors">Mi Cuenta</button>
+                </div>
+
+                <button onclick="navegarA('inicio')" class="px-4 py-2.5 rounded-xl bg-gray-800 hover:bg-brand-accent hover:text-brand-dark text-white text-xs font-bold transition-all flex items-center gap-2 border border-gray-700">
+                    <i class="fa-solid fa-house"></i> Volver al Inicio
+                </button>
+            </div>
+
+            <div class="pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-gray-500 gap-4">
+                <p>© 2026 The Sports Game México. Precios oficiales en Pesos Mexicanos ($ MXN).</p>
+                <p>Atención Telefónica 24/7: <a href="tel:+525589504321" class="text-gray-300 hover:text-brand-accent font-medium">+52 (55) 8950-4321</a></p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- =====================================================================
+         PANEL LATERAL (DRAWER) DEL CARRITO RÁPIDO
+    ====================================================================== -->
+    <div id="cart-drawer" class="fixed inset-0 z-50 hidden justify-end bg-black/70 backdrop-blur-sm">
+        <div class="bg-brand-card border-l border-gray-800 w-full max-w-md h-full flex flex-col justify-between p-6 shadow-2xl">
+            
+            <div class="flex items-center justify-between pb-4 border-b border-gray-800">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-cart-shopping text-brand-accent text-lg"></i>
+                    <h3 class="font-display font-bold text-xl text-white uppercase">Tu Carrito (MXN)</h3>
+                </div>
+                <button onclick="toggleCarrito()" class="w-8 h-8 rounded-full bg-gray-800 hover:bg-gray-700 text-gray-400 hover:text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div id="cart-items-container" class="flex-1 overflow-y-auto py-4 space-y-3">
+                <!-- Productos dinámicos -->
+            </div>
+
+            <div class="pt-4 border-t border-gray-800 space-y-4">
+                <div class="flex justify-between text-lg font-bold text-white">
+                    <span>Total Estimado:</span>
+                    <span id="cart-total" class="text-brand-accent font-display text-2xl">$0.00 MXN</span>
+                </div>
+
+                <!-- Botón que envía a la página completa de Checkout con Tarjeta y Dirección -->
+                <button onclick="irAPaginaCheckout()" id="btn-go-checkout" class="w-full py-3.5 rounded-xl bg-brand-accent hover:bg-brand-accentHover disabled:opacity-50 disabled:cursor-not-allowed text-brand-dark font-bold text-sm transition-all shadow-lg shadow-brand-accent/20 flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-credit-card"></i> Continuar a Dirección y Pago
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         JAVASCRIPT: ENRUTAMIENTO MULTIPÁGINA, CARRITO, TARJETA Y ENVÍO
+    ====================================================================== -->
+    <script>
+        // Catálogo Propio de Títulos Reconocidos por Plataforma: PlayStation, Xbox, Nintendo Switch y PC (Pesos Mexicanos MXN)
+        const videojuegos = [
+            // PLAYSTATION EXCLUSIVOS / RECONOCIDOS
+            {
+                id: 1,
+                titulo: "Gran Turismo® 7 (PS5)",
+                categoria: "PlayStation",
+                plataforma: "Exclusivo PlayStation 5",
+                precio: 1499.00,
+                precioAnterior: 1799.00,
+                rating: "4.9",
+                imagen: "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=800&q=80",
+                etiqueta: "PlayStation Studios"
+            },
+            {
+                id: 2,
+                titulo: "EA SPORTS FC™ 26 (PS5)",
+                categoria: "PlayStation",
+                plataforma: "PlayStation 5",
+                precio: 1549.00,
+                precioAnterior: 1799.00,
+                rating: "4.9",
+                imagen: "https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=800&q=80",
+                etiqueta: "DualSense Haptics"
+            },
+            {
+                id: 3,
+                titulo: "MLB® The Show™ 26 (PS5)",
+                categoria: "PlayStation",
+                plataforma: "PlayStation 5",
+                precio: 1399.00,
+                precioAnterior: null,
+                rating: "4.8",
+                imagen: "https://images.unsplash.com/photo-1508344928928-7165b67de128?auto=format&fit=crop&w=800&q=80",
+                etiqueta: "Béisbol Oficial MLB"
+            },
+
+            // XBOX EXCLUSIVOS / RECONOCIDOS
+            {
+                id: 4,
+                titulo: "Forza Horizon 5: Edición México",
+                categoria: "Xbox",
+                plataforma: "Exclusivo Xbox Series X|S",
+                precio: 1299.00,
+                precioAnterior: 1599.00,
+                rating: "4.9",
+                imagen: "https://images.unsplash.com/photo-1541443131876-44b03de101c5?auto=format&fit=crop&w=800&q=80",
+                etiqueta: "Xbox Game Studios"
+            },
+            {
+                id: 5,
+                titulo: "Forza Motorsport™ (Series X|S)",
+                categoria: "Xbox",
+                plataforma: "Exclusivo Xbox Series X|S",
+                precio: 1349.00,
+                precioAnterior: 1599.00,
+                rating: "4.8",
+                imagen: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80",
+                etiqueta: "4K 60FPS Ray Tracing"
+            },
+            {
+                id: 6,
+                titulo: "NBA 2K26 & Madden NFL 26 Pack",
+                categoria: "Xbox",
+                plataforma: "Xbox Series X|S",
+                precio: 1499.00,
+                precioAnterior: null,
+                rating: "4.8",
+                imagen: "https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=800&q=80",
+                etiqueta: "Smart Delivery Xbox"
+            },
+
+            // NINTENDO SWITCH EXCLUSIVOS / RECONOCIDOS
+            {
+                id: 7,
+                titulo: "Mario Strikers™: Battle League",
+                categoria: "Switch",
+                plataforma: "Exclusivo Nintendo Switch",
+                precio: 1199.00,
+                precioAnterior: 1399.00,
+                rating: "4.8",
+                imagen: "https://images.unsplash.com/photo-1518091043644-c1d4457512c6?auto=format&fit=crop&w=800&q=80",
+                etiqueta: "Exclusivo Nintendo"
+            },
+            {
+                id: 8,
+                titulo: "Nintendo Switch™ Sports",
+                categoria: "Switch",
+                plataforma: "Exclusivo Nintendo Switch",
+                precio: 1099.00,
+                precioAnterior: null,
+                rating: "4.9",
+                imagen: "https://images.unsplash.com/photo-1554068865-24cecd4e34b8?auto=format&fit=crop&w=800&q=80",
+                etiqueta: "Incluye Cinta de Pierna"
+            },
+            {
+                id: 9,
+                titulo: "Mario Golf™: Super Rush",
+                categoria: "Switch",
+                plataforma: "Exclusivo Nintendo Switch",
+                precio: 1149.00,
+                precioAnterior: 1399.00,
+                rating: "4.7",
+                imagen: "https://images.unsplash.com/photo-1535131749006-b7f58c99034b?auto=format&fit=crop&w=800&q=80",
+                etiqueta: "Exclusivo Nintendo"
+            },
+
+            // PC GAMING RECONOCIDOS
+            {
+                id: 10,
+                titulo: "Football Manager™ 2026 (PC)",
+                categoria: "PC",
+                plataforma: "PC Steam / Epic Games",
+                precio: 949.00,
+                precioAnterior: 1199.00,
+                rating: "4.9",
+                imagen: "https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=800&q=80",
+                etiqueta: "Rey de Estrategia PC"
+            },
+            {
+                id: 11,
+                titulo: "EA SPORTS™ F1® 26 (PC Edition)",
+                categoria: "PC",
+                plataforma: "PC UltraWide / VR",
+                precio: 1199.00,
+                precioAnterior: 1399.00,
+                rating: "4.9",
+                imagen: "https://images.unsplash.com/photo-1532906619279-a4b7267faa66?auto=format&fit=crop&w=800&q=80",
+                etiqueta: "Soporte Volante & VR"
+            },
+            {
+                id: 12,
+                titulo: "WWE 2K26 & UFC 5: PC Arena",
+                categoria: "PC",
+                plataforma: "PC Windows 11",
+                precio: 1099.00,
+                precioAnterior: null,
+                rating: "4.8",
+                imagen: "https://images.unsplash.com/photo-1549719386-74dfcbf7dbed?auto=format&fit=crop&w=800&q=80",
+                etiqueta: "Combate Oficial"
+            }
+        ];
+
+        // Estado global
+        let categoriaActual = 'Todos';
+        let carrito = [];
+        let usuarioActual = null;
+        let modoAuth = 'login';
+
+        // =====================================================================
+        // SISTEMA DE NAVEGACIÓN MULTIPÁGINA
+        // =====================================================================
+        function navegarA(nombrePagina) {
+            // Ocultar todas las páginas
+            document.querySelectorAll('.page-view').forEach(page => {
+                page.classList.remove('active');
+            });
+
+            // Mostrar la página solicitada
+            const paginaDestino = document.getElementById('page-' + nombrePagina);
+            if (paginaDestino) {
+                paginaDestino.classList.add('active');
+            }
+
+            // Actualizar estado activo en la barra de navegación
+            document.querySelectorAll('.nav-link').forEach(link => {
+                if (link.dataset.nav === nombrePagina) {
+                    link.classList.add('text-brand-accent', 'bg-brand-accent/10', 'font-semibold');
+                    link.classList.remove('text-gray-300', 'font-medium');
+                } else if (link.id !== 'btn-auth-header') {
+                    link.classList.remove('text-brand-accent', 'bg-brand-accent/10', 'font-semibold');
+                    link.classList.add('text-gray-300', 'font-medium');
+                }
+            });
+
+            // Si entramos a checkout, renderizar resumen actualizado
+            if (nombrePagina === 'checkout') {
+                renderizarCheckout();
+            }
+
+            // Llevar el scroll al inicio superior de la nueva página
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Formateador oficial MXN
+        function formatearMXN(cantidad) {
+            return new Intl.NumberFormat('es-MX', {
+                style: 'currency',
+                currency: 'MXN',
+                minimumFractionDigits: 2
+            }).format(cantidad) + ' MXN';
+        }
+
+        // Notificación Toast
+        function mostrarNotificacion(mensaje, tipo = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const borde = tipo === 'success' ? 'border-brand-accent' : 'border-brand-secondary';
+            const icono = tipo === 'success' 
+                ? '<i class="fa-solid fa-circle-check text-brand-accent text-lg"></i>' 
+                : '<i class="fa-solid fa-circle-info text-brand-secondary text-lg"></i>';
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-brand-card border ${borde} text-white shadow-2xl transform transition-all duration-300 translate-y-2 opacity-0`;
+            toast.innerHTML = `${icono}<span class="text-sm font-medium">${mensaje}</span>`;
+            
+            container.appendChild(toast);
+            requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function toggleMobileMenu() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        }
+
+        // =====================================================================
+        // CATÁLOGO Y FILTROS
+        // =====================================================================
+        function renderizarJuegos(lista) {
+            const grid = document.getElementById('games-grid');
+            const noResults = document.getElementById('no-results');
+            grid.innerHTML = '';
+
+            if (lista.length === 0) {
+                noResults.classList.remove('hidden');
+                return;
+            }
+            noResults.classList.add('hidden');
+
+            lista.forEach(juego => {
+                const card = document.createElement('div');
+                card.className = 'bg-brand-card border border-gray-800 hover:border-brand-accent/50 rounded-2xl overflow-hidden flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 shadow-lg group';
+                
+                const precioAnteriorHTML = juego.precioAnterior 
+                    ? `<span class="text-xs text-gray-500 line-through block">${formatearMXN(juego.precioAnterior)}</span>` 
+                    : `<span class="text-xs text-transparent block select-none">-</span>`;
+
+                card.innerHTML = `
+                    <div>
+                        <div class="relative h-44 overflow-hidden bg-gray-900">
+                            <img src="${juego.imagen}" 
+                                 onerror="this.src='https://placehold.co/600x400/111827/10B981?text=${encodeURIComponent(juego.titulo)}'" 
+                                 alt="${juego.titulo}" 
+                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            <span class="absolute top-3 left-3 bg-brand-dark/90 backdrop-blur-sm text-white text-[11px] font-bold px-2.5 py-1 rounded-lg border border-gray-700">
+                                ${juego.etiqueta}
+                            </span>
+                            <span class="absolute top-3 right-3 bg-brand-dark/90 text-amber-400 text-xs font-bold px-2 py-1 rounded-lg flex items-center gap-1">
+                                <i class="fa-solid fa-star text-[10px]"></i> ${juego.rating}
+                            </span>
+                        </div>
+                        <div class="p-5">
+                            <div class="flex items-center justify-between text-xs text-gray-400 mb-1.5">
+                                <span class="text-brand-accent font-semibold">${juego.categoria}</span>
+                                <span>${juego.plataforma}</span>
+                            </div>
+                            <h3 class="font-display font-bold text-xl text-white leading-snug group-hover:text-brand-accent transition-colors">
+                                ${juego.titulo}
+                            </h3>
+                        </div>
+                    </div>
+
+                    <div class="px-5 pb-5 pt-3 border-t border-gray-800/80 space-y-3">
+                        <div>
+                            ${precioAnteriorHTML}
+                            <span class="font-display font-bold text-2xl text-white">${formatearMXN(juego.precio)}</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="agregarAlCarrito(${juego.id})" class="py-2.5 px-3 rounded-xl bg-gray-800 hover:bg-gray-700 text-white font-semibold transition-all text-xs flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-cart-plus text-brand-accent"></i> Carrito
+                            </button>
+                            <button onclick="comprarDirecto(${juego.id})" class="py-2.5 px-3 rounded-xl bg-brand-accent hover:bg-brand-accentHover text-brand-dark font-bold transition-all text-xs flex items-center justify-center gap-1.5 shadow-md shadow-brand-accent/15">
+                                <i class="fa-solid fa-credit-card"></i> Comprar
+                            </button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function seleccionarCategoria(categoria, boton) {
+            categoriaActual = categoria;
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                btn.classList.remove('bg-brand-accent', 'text-brand-dark', 'font-semibold');
+                btn.classList.add('bg-gray-800', 'text-gray-300', 'font-medium');
+            });
+            boton.classList.remove('bg-gray-800', 'text-gray-300', 'font-medium');
+            boton.classList.add('bg-brand-accent', 'text-brand-dark', 'font-semibold');
+            filtrarJuegos();
+        }
+
+        function filtrarJuegos() {
+            const texto = document.getElementById('search-input').value.toLowerCase().trim();
+            const filtrados = videojuegos.filter(juego => {
+                const coincideCategoria = categoriaActual === 'Todos' || juego.categoria === categoriaActual;
+                const coincideTexto = juego.titulo.toLowerCase().includes(texto) || 
+                                      juego.categoria.toLowerCase().includes(texto) ||
+                                      juego.plataforma.toLowerCase().includes(texto);
+                return coincideCategoria && coincideTexto;
+            });
+            renderizarJuegos(filtrados);
+        }
+
+        function resetearFiltros() {
+            document.getElementById('search-input').value = '';
+            seleccionarCategoria('Todos', document.querySelector('.cat-btn'));
+        }
+
+        // =====================================================================
+        // CARRITO Y FLUJO DE COMPRA HACIA CHECKOUT
+        // =====================================================================
+        function agregarAlCarrito(idJuego) {
+            const juego = videojuegos.find(j => j.id === idJuego);
+            if (!juego) return;
+
+            const existente = carrito.find(item => item.id === idJuego);
+            if (existente) {
+                existente.cantidad += 1;
+            } else {
+                carrito.push({ ...juego, cantidad: 1 });
+            }
+
+            actualizarUI_Carrito();
+            mostrarNotificacion(`"${juego.titulo}" agregado al carrito`);
+        }
+
+        // Compra directa: agrega el juego y lleva inmediatamente a la página de Checkout (Tarjeta + Dirección)
+        function comprarDirecto(idJuego) {
+            const juego = videojuegos.find(j => j.id === idJuego);
+            if (!juego) return;
+
+            const existente = carrito.find(item => item.id === idJuego);
+            if (!existente) {
+                carrito.push({ ...juego, cantidad: 1 });
+            }
+            actualizarUI_Carrito();
+            navegarA('checkout');
+        }
+
+        function cambiarCantidad(idJuego, delta) {
+            const index = carrito.findIndex(item => item.id === idJuego);
+            if (index === -1) return;
+
+            carrito[index].cantidad += delta;
+            if (carrito[index].cantidad <= 0) {
+                carrito.splice(index, 1);
+            }
+            actualizarUI_Carrito();
+            renderizarCheckout();
+        }
+
+        function actualizarUI_Carrito() {
+            const badge = document.getElementById('cart-badge');
+            const container = document.getElementById('cart-items-container');
+            const totalEl = document.getElementById('cart-total');
+            const btnCheckout = document.getElementById('btn-go-checkout');
+
+            const totalArticulos = carrito.reduce((acc, item) => acc + item.cantidad, 0);
+            badge.textContent = totalArticulos;
+
+            if (carrito.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 space-y-3">
+                        <i class="fa-solid fa-basket-shopping text-4xl text-gray-700"></i>
+                        <p class="text-gray-400 text-sm">Tu carrito está vacío.</p>
+                        <button onclick="toggleCarrito(); navegarA('catalogo');" class="text-xs text-brand-accent hover:underline">Ir al catálogo de juegos</button>
+                    </div>
+                `;
+                totalEl.textContent = formatearMXN(0);
+                btnCheckout.disabled = true;
+                return;
+            }
+
+            btnCheckout.disabled = false;
+            let totalMXN = 0;
+            container.innerHTML = '';
+
+            carrito.forEach(item => {
+                totalMXN += item.precio * item.cantidad;
+                const div = document.createElement('div');
+                div.className = 'bg-brand-dark border border-gray-800 rounded-2xl p-3.5 flex items-center justify-between gap-3';
+                div.innerHTML = `
+                    <img src="${item.imagen}" onerror="this.src='https://placehold.co/100x100/111827/10B981?text=Game'" class="w-14 h-14 rounded-xl object-cover flex-shrink-0">
+                    <div class="flex-1 min-w-0">
+                        <h4 class="text-sm font-bold text-white truncate">${item.titulo}</h4>
+                        <p class="text-xs text-brand-accent font-semibold">${formatearMXN(item.precio)}</p>
+                    </div>
+                    <div class="flex items-center gap-2 bg-gray-800 rounded-lg px-2 py-1">
+                        <button onclick="cambiarCantidad(${item.id}, -1)" class="text-gray-400 hover:text-white px-1 text-xs font-bold">-</button>
+                        <span class="text-xs font-bold text-white w-4 text-center">${item.cantidad}</span>
+                        <button onclick="cambiarCantidad(${item.id}, 1)" class="text-gray-400 hover:text-white px-1 text-xs font-bold">+</button>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+
+            totalEl.textContent = formatearMXN(totalMXN);
+        }
+
+        function toggleCarrito() {
+            const drawer = document.getElementById('cart-drawer');
+            drawer.classList.toggle('hidden');
+            drawer.classList.toggle('flex');
+        }
+
+        function irAPaginaCheckout() {
+            toggleCarrito();
+            navegarA('checkout');
+        }
+
+        // =====================================================================
+        // LÓGICA DE PÁGINA CHECKOUT (TARJETA Y DIRECCIÓN DE ENTREGA)
+        // =====================================================================
+        function renderizarCheckout() {
+            const emptyState = document.getElementById('checkout-empty-state');
+            const form = document.getElementById('checkout-form');
+            const list = document.getElementById('checkout-items-list');
+            const subtotalEl = document.getElementById('checkout-subtotal');
+            const totalEl = document.getElementById('checkout-total');
+
+            if (carrito.length === 0) {
+                emptyState.classList.remove('hidden');
+                form.classList.add('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            form.classList.remove('hidden');
+
+            // Autocompletar nombre si el usuario inició sesión
+            if (usuarioActual) {
+                const nameInput = document.getElementById('ship-fullname');
+                if (!nameInput.value) nameInput.value = usuarioActual.nombre;
+            }
+
+            let total = 0;
+            list.innerHTML = '';
+
+            carrito.forEach(item => {
+                const sub = item.precio * item.cantidad;
+                total += sub;
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between gap-3 bg-brand-dark p-3 rounded-xl border border-gray-800';
+                row.innerHTML = `
+                    <div class="flex items-center gap-3 min-w-0">
+                        <img src="${item.imagen}" onerror="this.src='https://placehold.co/80x80/111827/10B981?text=Game'" class="w-12 h-12 rounded-lg object-cover">
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold text-white truncate">${item.titulo}</p>
+                            <p class="text-[11px] text-gray-400">Cant: ${item.cantidad} • ${formatearMXN(item.precio)} c/u</p>
+                        </div>
+                    </div>
+                    <span class="text-xs font-bold text-brand-accent whitespace-nowrap">${formatearMXN(sub)}</span>
+                `;
+                list.appendChild(row);
+            });
+
+            subtotalEl.textContent = formatearMXN(total);
+            totalEl.textContent = formatearMXN(total);
+        }
+
+        // Formateo interactivo de tarjeta de crédito en tiempo real
+        function formatearNumeroTarjeta(input) {
+            let valor = input.value.replace(/\D/g, '').substring(0, 16);
+            let grupos = valor.match(/.{1,4}/g);
+            input.value = grupos ? grupos.join(' ') : '';
+
+            const preview = document.getElementById('card-preview-number');
+            const brand = document.getElementById('card-preview-brand');
+            preview.textContent = input.value || '•••• •••• •••• ••••';
+
+            if (valor.startsWith('4')) brand.textContent = 'VISA';
+            else if (valor.startsWith('5')) brand.textContent = 'MASTERCARD';
+            else if (valor.startsWith('3')) brand.textContent = 'AMEX';
+            else brand.textContent = 'TARJETA MXN';
+        }
+
+        function actualizarTitularTarjeta(input) {
+            document.getElementById('card-preview-name').textContent = input.value.trim() || 'NOMBRE DEL TITULAR';
+        }
+
+        function formatearExpiracion(input) {
+            let valor = input.value.replace(/\D/g, '').substring(0, 4);
+            if (valor.length >= 3) {
+                input.value = valor.substring(0, 2) + '/' + valor.substring(2);
+            } else {
+                input.value = valor;
+            }
+            document.getElementById('card-preview-exp').textContent = input.value || 'MM/AA';
+        }
+
+        // Procesar compra finalizada
+        function procesarPagoCompleto(e) {
+            e.preventDefault();
+
+            const nombre = document.getElementById('ship-fullname').value;
+            const calle = document.getElementById('ship-street').value;
+            const colonia = document.getElementById('ship-colony').value;
+            const cp = document.getElementById('ship-zip').value;
+            const ciudad = document.getElementById('ship-city').value;
+            const estado = document.getElementById('ship-state').value;
+            const numTarjeta = document.getElementById('card-number').value.replace(/\s/g, '');
+            const ultimos4 = numTarjeta.slice(-4) || '8842';
+
+            const totalPagado = carrito.reduce((acc, item) => acc + (item.precio * item.cantidad), 0);
+            const folio = '#TSG-' + Math.floor(100000 + Math.random() * 900000);
+
+            // Llenar recibo en la página de confirmación
+            document.getElementById('receipt-folio').textContent = folio;
+            document.getElementById('receipt-card').textContent = `Tarjeta terminación •••• ${ultimos4}`;
+            document.getElementById('receipt-total').textContent = formatearMXN(totalPagado);
+            document.getElementById('receipt-address').textContent = `${nombre} — ${calle}, Col. ${colonia}, C.P. ${cp}, ${ciudad}, ${estado}.`;
+
+            // Limpiar carrito y formulario
+            carrito = [];
+            actualizarUI_Carrito();
+            e.target.reset();
+            document.getElementById('card-preview-number').textContent = '•••• •••• •••• ••••';
+            document.getElementById('card-preview-name').textContent = 'NOMBRE DEL TITULAR';
+            document.getElementById('card-preview-exp').textContent = 'MM/AA';
+
+            // Navegar a la página de Confirmación de Compra
+            navegarA('confirmacion');
+            mostrarNotificacion('¡Pago aprobado! Tu pedido va en camino.');
+        }
+
+        // =====================================================================
+        // PÁGINA DE INICIO DE SESIÓN Y REGISTRO
+        // =====================================================================
+        function cambiarModoAuth(modo) {
+            modoAuth = modo;
+            const tabLogin = document.getElementById('tab-login');
+            const tabRegister = document.getElementById('tab-register');
+            const nameField = document.getElementById('register-name-field');
+            const title = document.getElementById('auth-page-title');
+            const submitBtn = document.getElementById('auth-submit-btn');
+
+            if (modo === 'login') {
+                tabLogin.className = 'py-2.5 rounded-lg text-xs font-bold bg-brand-accent text-brand-dark transition-all';
+                tabRegister.className = 'py-2.5 rounded-lg text-xs font-medium text-gray-400 hover:text-white transition-all';
+                nameField.classList.add('hidden');
+                title.textContent = 'Iniciar Sesión';
+                submitBtn.textContent = 'Entrar a mi Cuenta';
+            } else {
+                tabRegister.className = 'py-2.5 rounded-lg text-xs font-bold bg-brand-accent text-brand-dark transition-all';
+                tabLogin.className = 'py-2.5 rounded-lg text-xs font-medium text-gray-400 hover:text-white transition-all';
+                nameField.classList.remove('hidden');
+                title.textContent = 'Crear Cuenta Gamer';
+                submitBtn.textContent = 'Registrarme Gratis';
+            }
+        }
+
+        function procesarAuth(e) {
+            e.preventDefault();
+            const email = document.getElementById('auth-email').value;
+            const nameInput = document.getElementById('auth-name').value;
+            
+            const nombreMostrar = (modoAuth === 'register' && nameInput.trim() !== '') 
+                ? nameInput.trim() 
+                : email.split('@')[0];
+
+            usuarioActual = { nombre: nombreMostrar, email: email };
+            
+            document.getElementById('auth-header-text').textContent = usuarioActual.nombre;
+            document.getElementById('profile-username').textContent = usuarioActual.nombre;
+            document.getElementById('profile-email').textContent = usuarioActual.email;
+
+            document.getElementById('auth-guest-view').classList.add('hidden');
+            document.getElementById('auth-logged-view').classList.remove('hidden');
+
+            mostrarNotificacion(`¡Bienvenido a The Sports Game, ${usuarioActual.nombre}!`);
+        }
+
+        function cerrarSesion() {
+            usuarioActual = null;
+            document.getElementById('auth-header-text').textContent = 'Iniciar Sesión';
+            document.getElementById('auth-guest-view').classList.remove('hidden');
+            document.getElementById('auth-logged-view').classList.add('hidden');
+            mostrarNotificacion('Sesión cerrada correctamente', 'info');
+        }
+
+        // =====================================================================
+        // SOPORTE AL CLIENTE Y TELÉFONO
+        // =====================================================================
+        function copiarTelefono() {
+            const tempInput = document.createElement("input");
+            tempInput.value = "+52 55 8950 4321";
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempInput);
+            mostrarNotificacion("Teléfono copiado: +52 (55) 8950-4321");
+        }
+
+        function enviarTicketSoporte(e) {
+            e.preventDefault();
+            const nombre = document.getElementById('support-name').value;
+            mostrarNotificacion(`¡Gracias ${nombre}! Tu ticket fue registrado. Te contactaremos pronto.`);
+            e.target.reset();
+        }
+
+        // Inicializar aplicación
+        window.addEventListener('DOMContentLoaded', () => {
+            renderizarJuegos(videojuegos);
+            actualizarUI_Carrito();
+        });
+    </script>
+</body>
+</html>
